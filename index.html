@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Karakter AHASS</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Enam ilustrasi karakter AHASS: gambar asli, versi transparan, dan latar tanpa karakter.">
+<meta name="description" content="Ilustrasi karakter AHASS versi laki-laki dan perempuan: transparan, gambar lengkap, dan latar tanpa karakter.">
 <link rel="icon" href="transparan/1-kawil.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&display=swap">
 <style>
@@ -19,6 +19,11 @@ section{padding-block:28px}
 section+section{border-top:2px solid var(--ink)}
 h2{margin:0 0 14px;font-size:26px;line-height:1.1}
 .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,28px)}
+h3{margin:22px 0 10px;font-size:19px;line-height:1.2}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.pick button{min-height:44px;padding:4px 18px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:inherit;cursor:pointer}
+.pick [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+[data-show=l] .p,[data-show=p] .l{display:none}
 figure{margin:0;display:flex;flex-direction:column}
 figure>a{display:block;background:var(--paper)}
 figure>a.alpha{background:repeating-conic-gradient(#fff 0 25%,#e4dcd7 0 50%) 0 0/20px 20px}
@@ -37,17 +42,21 @@ figcaption{margin:8px 0}
 <header>
 <h1>Karakter AHASS</h1>
 <p>Klik gambar untuk membukanya di tab baru, atau pakai tombol di bawahnya untuk menyalin dan mengunduh.</p>
+<div class="pick" role="group" aria-label="Pilih versi"><button data-v="semua" aria-pressed="true">Semua</button><button data-v="l" aria-pressed="false">Laki-laki</button><button data-v="p" aria-pressed="false">Perempuan</button></div>
 </header>
 <main id="list"></main>
 <div id="msg" role="status"></div>
 <script>
 {
-const chars=[['1-kawil','Kawil'],['2-ahass-head','AHASS Head'],['3-kabeng','Kabeng'],['4-sa','SA'],['5-nsoh','NSOH'],['6-belum-ada-pemegang','Belum Ada Pemegang']];
-const kinds=[['transparan','Transparan'],['latar','Latar saja'],['asli','Gambar asli']];
+// [file latar, nama, file laki-laki, file perempuan]
+const chars=[['1-kawil','Kawil','1-kawil','1-kawil-perempuan'],['2-ahass-head','AHASS Head','2-ahass-head','2-ahass-head-perempuan'],['3-kabeng','Kabeng','3-kabeng','3-kabeng-perempuan'],['4-sa','SA','4-sa-laki-laki','4-sa'],['5-nsoh','NSOH','5-nsoh','5-nsoh-perempuan'],['6-belum-ada-pemegang','Belum Ada Pemegang']];
 const list=document.getElementById('list'),msg=document.getElementById('msg');
-list.innerHTML=chars.map(([f,n],i)=>`<section id="${f.slice(2)}"><h2>${n}</h2><div class="row">${kinds.map(([d,k])=>{
-  const u=`${d}/${f}.png`;
-  return `<figure><a class="${d==='transparan'?'alpha':''}" href="${u}" target="_blank" rel="noopener"><img src="${u}" alt="${n}, ${k.toLowerCase()}"${i>1?' loading="lazy"':''}></a><figcaption>${k}</figcaption><div class="act"><a href="${u}" target="_blank" rel="noopener">Buka di tab baru</a><button data-link="${u}">Salin link</button><button data-img="${u}">Salin gambar</button><a href="${u}" download="${f.slice(2)}-${d}.png">Unduh</a></div></figure>`}).join('')}</div></section>`).join('');
+const tile=(d,f,k,n,lazy)=>{const u=`${d}/${f}.png`;
+  return `<figure><a class="${d==='transparan'?'alpha':''}" href="${u}" target="_blank" rel="noopener"><img src="${u}" alt="${n}, ${k.toLowerCase()}"${lazy?' loading="lazy"':''}></a><figcaption>${k}</figcaption><div class="act"><a href="${u}" target="_blank" rel="noopener">Buka di tab baru</a><button data-link="${u}">Salin link</button><button data-img="${u}">Salin gambar</button><a href="${u}" download="${f.slice(2)}-${d}.png">Unduh</a></div></figure>`};
+const row=(bg,f,n,lazy)=>`<div class="row">${tile('transparan',f,'Transparan',n,lazy)}${tile('asli',f,'Gambar lengkap',n,lazy)}${tile('latar',bg,'Latar saja',n,lazy)}</div>`;
+list.innerHTML=chars.map(([bg,n,l,p],i)=>`<section id="${bg.slice(2)}"><h2>${n}</h2>${l?`<div class="l"><h3>Laki-laki</h3>${row(bg,l,n+' laki-laki',i>0)}</div><div class="p"><h3>Perempuan</h3>${row(bg,p,n+' perempuan',i>0)}</div>`:row(bg,bg,n,true)}</section>`).join('');
+const picks=[...document.querySelectorAll('.pick button')];
+picks.forEach(b=>b.addEventListener('click',()=>{list.dataset.show=b.dataset.v;picks.forEach(o=>o.setAttribute('aria-pressed',o===b))}));
 let timer;
 const say=t=>{msg.textContent=t;clearTimeout(timer);timer=setTimeout(()=>msg.textContent='',3500)};
 list.addEventListener('click',async e=>{

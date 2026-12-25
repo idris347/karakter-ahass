@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Karakter AHASS</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Enam ilustrasi karakter AHASS: gambar asli, versi transparan, dan latar tanpa karakter.">
+<link rel="icon" href="transparan/1-kawil.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#cbbdb7;--ink:#15110f;--paper:#f3e2d3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Caslon Text",Georgia,serif}
+header,main{max-width:1320px;margin:auto;padding-inline:max(16px,3vw)}
+header{padding-block:clamp(24px,4vw,48px) 8px}
+h1{margin:0;font-size:clamp(32px,5vw,50px);line-height:1.05}
+header p{margin:10px 0 0;max-width:62ch}
+section{padding-block:28px}
+section+section{border-top:2px solid var(--ink)}
+h2{margin:0 0 14px;font-size:26px;line-height:1.1}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,28px)}
+figure{margin:0;display:flex;flex-direction:column}
+figure>a{display:block;background:var(--paper)}
+figure>a.alpha{background:repeating-conic-gradient(#fff 0 25%,#e4dcd7 0 50%) 0 0/20px 20px}
+img{display:block;width:100%;height:auto}
+figcaption{margin:8px 0}
+.act{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:auto}
+.act>*{display:grid;place-items:center;min-height:44px;padding:4px 8px;border:0;background:var(--ink);color:var(--paper);font:inherit;font-size:14px;line-height:1.2;text-align:center;text-decoration:none;cursor:pointer}
+.act>:hover{background:#40352f}
+:focus-visible{outline:3px solid #b3261e;outline-offset:2px}
+#msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);max-width:92vw;padding:12px 18px;background:var(--paper);color:var(--ink);border:2px solid var(--ink);overflow-wrap:anywhere}
+#msg:empty{display:none}
+@media(max-width:700px){.row{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<h1>Karakter AHASS</h1>
+<p>Klik gambar untuk membukanya di tab baru, atau pakai tombol di bawahnya untuk menyalin dan mengunduh.</p>
+</header>
+<main id="list"></main>
+<div id="msg" role="status"></div>
+<script>
+{
+const chars=[['1-kawil','Kawil'],['2-ahass-head','AHASS Head'],['3-kabeng','Kabeng'],['4-sa','SA'],['5-nsoh','NSOH'],['6-belum-ada-pemegang','Belum Ada Pemegang']];
+const kinds=[['transparan','Transparan'],['latar','Latar saja'],['asli','Gambar asli']];
+const list=document.getElementById('list'),msg=document.getElementById('msg');
+list.innerHTML=chars.map(([f,n],i)=>`<section id="${f.slice(2)}"><h2>${n}</h2><div class="row">${kinds.map(([d,k])=>{
+  const u=`${d}/${f}.png`;
+  return `<figure><a class="${d==='transparan'?'alpha':''}" href="${u}" target="_blank" rel="noopener"><img src="${u}" alt="${n}, ${k.toLowerCase()}"${i>1?' loading="lazy"':''}></a><figcaption>${k}</figcaption><div class="act"><a href="${u}" target="_blank" rel="noopener">Buka di tab baru</a><button data-link="${u}">Salin link</button><button data-img="${u}">Salin gambar</button><a href="${u}" download="${f.slice(2)}-${d}.png">Unduh</a></div></figure>`}).join('')}</div></section>`).join('');
+let timer;
+const say=t=>{msg.textContent=t;clearTimeout(timer);timer=setTimeout(()=>msg.textContent='',3500)};
+list.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const url=new URL(b.dataset.link||b.dataset.img,location.href).href;
+  try{
+    if(b.dataset.link){await navigator.clipboard.writeText(url);say('Link tersalin: '+url)}
+    else{await navigator.clipboard.write([new ClipboardItem({'image/png':fetch(url).then(r=>r.blob())})]);say('Gambar tersalin, tinggal tempel.')}
+  }catch(err){say(b.dataset.link?'Belum bisa menyalin otomatis. Salin dari sini: '+url:'Browser ini tidak mengizinkan salin gambar. Buka di tab baru, lalu klik kanan dan pilih salin gambar.')}
+});
+}
+</script>
+</body>
+</html>
